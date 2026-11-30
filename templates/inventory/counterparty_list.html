@@ -55,7 +55,7 @@
       <tbody>
         {% for item in page_obj %}
         <tr>
-          <td style="font-weight:600">{{ item.name }}</td>
+          <td class="strong">{{ item.name }}</td>
           <td>
             <span class="badge {% if item.kind == 'supplier' %}badge-green{% elif item.kind == 'customer' %}badge-blue{% else %}badge-amber{% endif %}">
               {{ item.get_kind_display }}
@@ -68,7 +68,7 @@
             {% if item.is_active %}<span class="badge badge-green">Активен</span>
             {% else %}<span class="badge">Неактивен</span>{% endif %}
           </td>
-          <td class="nowrap">
+          <td class="actions-cell">
             {% if can_edit %}
               <a class="btn btn-ghost btn-sm" href="{% url 'inventory:counterparty_update' item.pk %}">Изменить</a>
             {% endif %}

@@ -18,7 +18,7 @@
   </div>
 </div>
 
-<div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+<div class="kpi-grid">
   <div class="kpi k-green">
     <div class="kpi-label">Приход по выборке</div>
     <div class="kpi-value">{{ summary.income|litres }}<small>л</small></div>
@@ -71,7 +71,7 @@
 
   {% if page_obj.object_list %}
   <div class="table-wrap">
-    <table class="data">
+    <table class="data wide">
       <thead>
         <tr>
           <th>Документ</th>
@@ -108,7 +108,7 @@
           <td class="small muted nowrap">
             {% if op.created_by %}{{ op.created_by.get_full_name|default:op.created_by.username }}{% else %}—{% endif %}
           </td>
-          <td class="nowrap">
+          <td class="actions-cell">
             {% if can_edit %}
               <a class="btn btn-ghost btn-sm" href="{% url 'inventory:operation_update' op.pk %}">Изменить</a>
             {% endif %}

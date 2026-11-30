@@ -65,7 +65,7 @@
   <div class="card-body tight">
     {% if rows %}
     <div class="table-wrap">
-      <table class="data">
+      <table class="data wide">
         <thead>
           <tr>
             <th>Нефтепродукт</th>
@@ -79,7 +79,7 @@
         <tbody>
           {% for row in rows %}
           <tr>
-            <td style="font-weight:600">{{ row.product__name }}</td>
+            <td class="strong">{{ row.product__name }}</td>
             <td class="num text-green">+{{ row.income|litres }}</td>
             <td class="num">−{{ row.outcome|litres }}</td>
             <td class="num text-red">−{{ row.writeoff|litres }}</td>
@@ -114,7 +114,7 @@
   <div class="card-body tight">
     {% if operations %}
     <div class="table-wrap">
-      <table class="data">
+      <table class="data wide">
         <thead>
           <tr><th>Документ</th><th>Дата</th><th>Тип</th><th>Резервуар</th><th>Продукт</th><th>Контрагент</th><th class="num">Кол-во, л</th><th class="num">Сумма, ₽</th></tr>
         </thead>

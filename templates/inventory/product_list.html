@@ -58,7 +58,7 @@
         {% for product in page_obj %}
         <tr>
           <td><span class="badge {{ product.badge_class }}">{{ product.code }}</span></td>
-          <td><div style="font-weight:600">{{ product.name }}</div></td>
+          <td><div class="strong">{{ product.name }}</div></td>
           <td class="muted">{{ product.get_category_display }}</td>
           <td class="num">{{ product.density|litres }}</td>
           <td class="num">{{ product.price|num }}</td>
@@ -76,7 +76,7 @@
               <span class="badge">Архив</span>
             {% endif %}
           </td>
-          <td class="nowrap">
+          <td class="actions-cell">
             {% if can_edit %}
               <a class="btn btn-ghost btn-sm" href="{% url 'inventory:product_update' product.pk %}">Изменить</a>
             {% endif %}

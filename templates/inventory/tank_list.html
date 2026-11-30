@@ -76,11 +76,11 @@
           </td>
           <td class="muted">{{ tank.location|default:"—" }}</td>
           <td>
-            <span class="badge {% if tank.status == 'active' %}badge-green{% elif tank.status == 'repair' %}badge-red{% else %}badge-amber{% endif %}">
+            <span class="status status-{{ tank.status }}">
               {{ tank.get_status_display }}
             </span>
           </td>
-          <td class="nowrap">
+          <td class="actions-cell">
             {% if can_edit %}
               <a class="btn btn-ghost btn-sm" href="{% url 'inventory:tank_update' tank.pk %}">Изменить</a>
             {% endif %}

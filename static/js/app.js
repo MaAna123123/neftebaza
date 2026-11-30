@@ -4,16 +4,37 @@
   "use strict";
 
   // Мобильное меню
+  function setNav(open) {
+    document.body.classList.toggle("nav-open", open);
+    document.querySelectorAll("[data-nav-toggle]").forEach(function (btn) {
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
   document.addEventListener("click", function (event) {
     var toggle = event.target.closest("[data-nav-toggle]");
     if (toggle) {
-      document.body.classList.toggle("nav-open");
+      setNav(!document.body.classList.contains("nav-open"));
       return;
     }
     if (document.body.classList.contains("nav-open") &&
         !event.target.closest(".sidebar")) {
-      document.body.classList.remove("nav-open");
+      setNav(false);
     }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setNav(false);
+      var toggle = document.querySelector("[data-nav-toggle]");
+      if (toggle) toggle.focus();
+    }
+  });
+
+  document.querySelectorAll(".sidebar .nav-link").forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 1024px)").matches) setNav(false);
+    });
   });
 
   // Закрытие уведомлений

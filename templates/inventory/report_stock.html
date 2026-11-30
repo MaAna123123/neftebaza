@@ -37,7 +37,7 @@
   <div class="card-body tight">
     {% if rows %}
     <div class="table-wrap">
-      <table class="data">
+      <table class="data wide">
         <thead>
           <tr>
             <th>Код</th>
@@ -56,7 +56,7 @@
           <tr>
             <td><span class="badge {{ row.product.badge_class }}">{{ row.product.code }}</span></td>
             <td>
-              <div style="font-weight:600">{{ row.product.name }}</div>
+              <div class="strong">{{ row.product.name }}</div>
               <div class="small muted">{{ row.product.get_category_display }}</div>
             </td>
             <td class="num text-green">+{{ row.income|litres }}</td>
@@ -100,7 +100,7 @@
   <div class="card-body tight">
     {% if tanks %}
     <div class="table-wrap">
-      <table class="data">
+      <table class="data wide">
         <thead>
           <tr>
             <th>№</th>
@@ -115,7 +115,7 @@
         <tbody>
           {% for tank in tanks %}
           <tr>
-            <td><span class="badge badge-blue">{{ tank.number }}</span></td>
+            <td><span class="tank-num">{{ tank.number }}</span></td>
             <td>{{ tank.product.name|default:"—" }}</td>
             <td class="num">{{ tank.capacity|litres }}</td>
             <td class="num"><b>{{ tank.current_volume|litres }}</b></td>
@@ -124,7 +124,7 @@
               <div class="small muted" style="margin-top:4px">{{ tank.fill_percent }}%</div>
             </td>
             <td class="num">{{ tank.free_space|litres }}</td>
-            <td><span class="badge {% if tank.status == 'active' %}badge-green{% elif tank.status == 'repair' %}badge-red{% else %}badge-amber{% endif %}">{{ tank.get_status_display }}</span></td>
+            <td><span class="status status-{{ tank.status }}">{{ tank.get_status_display }}</span></td>
           </tr>
           {% endfor %}
         </tbody>

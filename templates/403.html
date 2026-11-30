@@ -2,11 +2,11 @@
 {% block title %}Доступ запрещён{% endblock %}
 {% block section %}Ошибка 403{% endblock %}
 {% block content %}
-<div class="card" style="max-width:620px;margin:40px auto">
-  <div class="card-body" style="text-align:center;padding:46px 26px">
-    <div class="empty-icon" style="background:#fee2e2;color:#dc2626">403</div>
-    <h1 style="font-size:22px;margin-bottom:8px">Недостаточно прав</h1>
-    <p class="muted">Действие доступно только пользователям с другой ролью.</p>
+<div class="card error-page">
+  <div class="card-body">
+    <div class="error-code">403</div>
+    <h1>Недостаточно прав</h1>
+    <p>Действие доступно пользователям с другой ролью.</p>
     <a class="btn btn-primary" href="{% url 'inventory:dashboard' %}">На дашборд</a>
   </div>
 </div>
