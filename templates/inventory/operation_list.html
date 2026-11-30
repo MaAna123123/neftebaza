@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Журнал операций{% endblock %}
+{% block section %}Учёт{% endblock %}
+{% block section_sub %}Приход, отпуск и списание топлива{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Журнал операций</h1>
+    <div class="sub">Найдено документов: {{ total_count }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:operation_export' %}?{{ request.GET.urlencode }}">Экспорт CSV</a>
+    {% if can_edit %}
+      <a class="btn btn-ghost" href="{% url 'inventory:operation_create' %}?kind=income">+ Приход</a>
+      <a class="btn btn-primary" href="{% url 'inventory:operation_create' %}?kind=outcome">− Отпуск</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+  <div class="kpi k-green">
+    <div class="kpi-label">Приход по выборке</div>
+    <div class="kpi-value">{{ summary.income|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Отпуск</div>
+    <div class="kpi-value">{{ summary.outcome|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi k-red">
+    <div class="kpi-label">Списание</div>
+    <div class="kpi-value">{{ summary.writeoff|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi k-amber">
+    <div class="kpi-label">Сальдо</div>
+    <div class="kpi-value">{% if summary.balance > 0 %}+{% endif %}{{ summary.balance|litres }}<small>л</small></div>
+  </div>
+</div>
+
+<div class="card">
+  <form class="filter-bar" method="get">
+    <div class="field grow">
+      <label for="{{ filter_form.q.id_for_label }}">Поиск</label>
+      {{ filter_form.q }}
+    </div>
+    <div class="field">
+      <label for="{{ filter_form.kind.id_for_label }}">Тип</label>
+      {{ filter_form.kind }}
+    </div>
+    <div class="field">
+      <label for="{{ filter_form.product.id_for_label }}">Продукт</label>
+      {{ filter_form.product }}
+    </div>
+    <div class="field">
+      <label for="{{ filter_form.date_from.id_for_label }}">С даты</label>
+      {{ filter_form.date_from }}
+    </div>
+    <div class="field">
+      <label for="{{ filter_form.date_to.id_for_label }}">По дату</label>
+      {{ filter_form.date_to }}
+    </div>
+    <button class="btn btn-primary" type="submit">Применить</button>
+    <a class="btn btn-ghost" href="{% url 'inventory:operation_list' %}">Сбросить</a>
+  </form>
+
+  {% if filter_form.errors %}
+    <div style="padding:12px 18px">
+      <div class="alert alert-warning">Проверьте параметры фильтра.</div>
+    </div>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Документ</th>
+          <th>Дата</th>
+          <th>Тип</th>
+          <th>Резервуар</th>
+          <th>Нефтепродукт</th>
+          <th>Контрагент</th>
+          <th class="num">Кол-во, л</th>
+          <th class="num">Цена, ₽</th>
+          <th class="num">Сумма, ₽</th>
+          <th>Оператор</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in page_obj %}
+        <tr>
+          <td class="mono nowrap">{{ op.number }}</td>
+          <td class="nowrap">{{ op.operation_date|date:"d.m.Y" }}</td>
+          <td>
+            <span class="badge badge-{% if op.kind == 'income' %}income{% elif op.kind == 'outcome' %}outcome{% else %}writeoff{% endif %}">
+              {{ op.get_kind_display }}
+            </span>
+          </td>
+          <td><a href="{% url 'inventory:tank_list' %}?q={{ op.tank.number }}">№{{ op.tank.number }}</a></td>
+          <td>{{ op.product.name }}</td>
+          <td class="muted">{{ op.counterparty.name|default:"—" }}</td>
+          <td class="num {% if op.is_income %}text-green{% else %}text-red{% endif %}">
+            {% if op.is_income %}+{% else %}−{% endif %}{{ op.quantity|num }}
+          </td>
+          <td class="num">{{ op.price|num }}</td>
+          <td class="num">{{ op.amount|num }}</td>
+          <td class="small muted nowrap">
+            {% if op.created_by %}{{ op.created_by.get_full_name|default:op.created_by.username }}{% else %}—{% endif %}
+          </td>
+          <td class="nowrap">
+            {% if can_edit %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:operation_update' op.pk %}">Изменить</a>
+            {% endif %}
+            {% if can_delete %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:operation_delete' op.pk %}">Удалить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"/><path d="m3 13 4 4 4-4"/><path d="M17 20V7"/><path d="m13 11 4-4 4 4"/></svg>
+      </div>
+      <h3>Операций не найдено</h3>
+      <p class="small">Измените фильтры или оформите новую операцию.</p>
+      {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:operation_create' %}">Новая операция</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

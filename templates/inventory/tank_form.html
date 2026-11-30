@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block section %}Справочники{% endblock %}
+{% block section_sub %}Резервуары{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <div class="sub">Характеристики ёмкости и закреплённый нефтепродукт</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:tank_list' %}">← К списку</a>
+  </div>
+</div>
+
+<div class="card" style="max-width:820px">
+  <form method="post" novalidate data-guard>
+    {% csrf_token %}
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px">
+          {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="form-grid">
+        {% include "includes/field.html" with field=form.number %}
+        {% include "includes/field.html" with field=form.name %}
+        {% include "includes/field.html" with field=form.product %}
+        {% include "includes/field.html" with field=form.status %}
+        {% include "includes/field.html" with field=form.capacity %}
+        {% include "includes/field.html" with field=form.location %}
+      </div>
+      {% if object %}
+      <div class="divider"></div>
+      <div class="kv"><span class="k">Текущий объём</span><span class="v">{{ object.current_volume|num }} л</span></div>
+      <div class="kv"><span class="k">Свободно</span><span class="v">{{ object.free_space|num }} л</span></div>
+      <p class="small muted" style="margin-top:10px">
+        Объём пересчитывается автоматически по операциям прихода, отпуска и списания.
+      </p>
+      {% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn btn-ghost" href="{% url 'inventory:tank_list' %}">Отмена</a>
+      {% if object and can_delete %}
+        <a class="btn btn-ghost right" style="color:var(--red)" href="{% url 'inventory:tank_delete' object.pk %}">Удалить</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

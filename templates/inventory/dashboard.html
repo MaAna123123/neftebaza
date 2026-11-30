@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block section %}Панель управления{% endblock %}
+{% block section_sub %}Остатки, движение и состояние резервуаров{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Обзор нефтебазы</h1>
+    <div class="sub">Данные на {{ today|date:"d E Y" }} · обновляются автоматически</div>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      <a class="btn btn-ghost" href="{% url 'inventory:operation_create' %}?kind=income">+ Приход</a>
+      <a class="btn btn-primary" href="{% url 'inventory:operation_create' %}?kind=outcome">− Отпуск</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{% url 'inventory:report_stock' %}">Отчёт по остаткам</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">Всего в резервуарах</div>
+    <div class="kpi-value">{{ tanks_info.total_volume|litres }}<small>л</small></div>
+    <div class="kpi-note">из {{ tanks_info.total_capacity|litres }} л мощности</div>
+  </div>
+  <div class="kpi k-amber">
+    <div class="kpi-label">Заполненность</div>
+    <div class="kpi-value">{{ tanks_info.fill_percent }}<small>%</small></div>
+    <div class="progress {{ tanks_info.fill_level }} lg" style="margin-top:10px">
+      <span style="width: {{ tanks_info.fill_percent }}%"></span>
+    </div>
+  </div>
+  <div class="kpi k-green">
+    <div class="kpi-label">Стоимость запасов</div>
+    <div class="kpi-value">{{ tanks_info.total_value|num }}<small>₽</small></div>
+    <div class="kpi-note">по учётным ценам</div>
+  </div>
+  <div class="kpi {% if low_stock %}k-red{% endif %}">
+    <div class="kpi-label">Ниже неснижаемого</div>
+    <div class="kpi-value">{{ low_stock|length }}<small>поз.</small></div>
+    <div class="kpi-note">
+      {% if low_stock %}требуется дозаправка{% else %}все запасы в норме{% endif %}
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Операций сегодня</div>
+    <div class="kpi-value">{{ today_count }}</div>
+    <div class="kpi-note">{{ tanks_info.active_count }} из {{ tanks_info.tanks_count }} резервуаров в работе</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:18px">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Движение за 7 дней</h2>
+        <div class="sub">Приход и отпуск, литры</div>
+      </div>
+      <div class="right">
+        <a class="btn btn-ghost btn-sm" href="{% url 'inventory:report_movement' %}">Отчёт</a>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart">
+        {% for day in chart %}
+        <div class="chart-col" title="{{ day.date|date:'d.m.Y' }}">
+          <div class="chart-bars">
+            <div class="chart-bar in" style="height: {{ day.income_h }}%" title="Приход: {{ day.income|litres }} л"></div>
+            <div class="chart-bar out" style="height: {{ day.outcome_h }}%" title="Отпуск: {{ day.outcome|litres }} л"></div>
+          </div>
+          <div class="chart-day">{{ day.date|date:"d.m" }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="legend">
+        <span><i class="in"></i>Приход</span>
+        <span><i class="out"></i>Отпуск</span>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="gap:22px">
+        <div>
+          <div class="kpi-label">Приход за всё время</div>
+          <div style="font-weight:800;font-size:17px" class="text-green">+{{ movement.income|litres }} л</div>
+        </div>
+        <div>
+          <div class="kpi-label">Отпуск</div>
+          <div style="font-weight:800;font-size:17px">−{{ movement.outcome|litres }} л</div>
+        </div>
+        <div>
+          <div class="kpi-label">Списание</div>
+          <div style="font-weight:800;font-size:17px" class="text-red">−{{ movement.writeoff|litres }} л</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Контроль запасов</h2>
+        <div class="sub">Позиции ниже неснижаемого остатка</div>
+      </div>
+      <div class="right"><span class="badge {% if low_stock %}badge-red{% else %}badge-green{% endif %}">{{ low_stock|length }}</span></div>
+    </div>
+    <div class="card-body">
+      {% if low_stock %}
+        <ul class="list-clean">
+          {% for row in low_stock %}
+          <li class="list-row">
+            <span class="badge {{ row.product.badge_class }}">{{ row.product.code }}</span>
+            <div class="grow">
+              <div style="font-weight:600">{{ row.product.name }}</div>
+              <div class="small muted">{{ row.stock|litres }} л из минимума {{ row.product.min_stock|litres }} л</div>
+            </div>
+            <span class="badge badge-red">{{ row.reserve_ratio }}%</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="divider"></div>
+        <p class="small muted" style="margin:0">Рекомендуется оформить приход по данным позициям.</p>
+      {% else %}
+        <div class="empty" style="padding:26px 10px">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+          </div>
+          <h3>Запасы в норме</h3>
+          <p class="small" style="margin:0">Ни один нефтепродукт не опустился ниже неснижаемого остатка.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="card-head">
+    <div>
+      <h2>Резервуарный парк</h2>
+      <div class="sub">{{ tanks_info.tanks_count }} резервуаров · {{ tanks_info.active_count }} в работе</div>
+    </div>
+    <div class="right">
+      <a class="btn btn-ghost btn-sm" href="{% url 'inventory:tank_list' %}">Все резервуары</a>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if tanks %}
+    <div class="grid grid-tanks">
+      {% for tank in tanks %}
+      <div class="card tank-card">
+        <div class="tank-top">
+          <div class="tank-num">{{ tank.number }}</div>
+          <div style="min-width:0">
+            <div class="tank-name ellipsis">{{ tank.name|default:tank.number }}</div>
+            <div class="tank-prod ellipsis">
+              {% if tank.product %}{{ tank.product.name }}{% else %}не назначен{% endif %}
+            </div>
+          </div>
+          <span class="badge {% if tank.status == 'active' %}badge-green{% elif tank.status == 'repair' %}badge-red{% else %}badge-amber{% endif %}" style="margin-left:auto">
+            {{ tank.get_status_display }}
+          </span>
+        </div>
+        <div class="tank-metric">
+          <span>{{ tank.current_volume|litres }} / {{ tank.capacity|litres }} л</span>
+          <b>{{ tank.fill_percent }}%</b>
+        </div>
+        <div class="progress {{ tank.fill_level }}">
+          <span style="width: {{ tank.fill_percent }}%"></span>
+        </div>
+        <div class="small muted" style="margin-top:8px">
+          Свободно: {{ tank.free_space|litres }} л
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>
+        </div>
+        <h3>Резервуары не заведены</h3>
+        <p class="small">Добавьте первый резервуар, чтобы начать учёт.</p>
+        {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:tank_create' %}">Добавить резервуар</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Последние операции</h2>
+      <div class="right">
+        <a class="btn btn-ghost btn-sm" href="{% url 'inventory:operation_list' %}">Журнал</a>
+      </div>
+    </div>
+    <div class="card-body tight">
+      {% if recent %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Документ</th><th>Операция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr>
+          </thead>
+          <tbody>
+            {% for op in recent %}
+            <tr>
+              <td>
+                <div class="mono">{{ op.number }}</div>
+                <div class="small muted">{{ op.operation_date|date:"d.m.Y" }}</div>
+              </td>
+              <td>
+                <span class="badge badge-{% if op.kind == 'income' %}income{% elif op.kind == 'outcome' %}outcome{% else %}writeoff{% endif %}">
+                  {{ op.get_kind_display }}
+                </span>
+                <div class="small muted ellipsis">{{ op.product.name }} · №{{ op.tank.number }}</div>
+              </td>
+              <td class="num {% if op.is_income %}text-green{% else %}text-red{% endif %}">
+                {% if op.is_income %}+{% else %}−{% endif %}{{ op.quantity|litres }} л
+              </td>
+              <td class="num">{{ op.amount|num }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty" style="padding:34px 20px">
+          <h3>Операций пока нет</h3>
+          <p class="small">Оформите первый приход топлива.</p>
+          {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:operation_create' %}?kind=income">Оформить приход</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Остатки по продуктам</h2>
+      <div class="right"><a class="btn btn-ghost btn-sm" href="{% url 'inventory:report_stock' %}">Подробно</a></div>
+    </div>
+    <div class="card-body tight">
+      {% if stock_rows %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Продукт</th><th class="num">Остаток</th><th class="num">Стоимость</th></tr>
+          </thead>
+          <tbody>
+            {% for row in stock_rows %}
+            <tr>
+              <td>
+                <div style="font-weight:600">{{ row.product.name }}</div>
+                <div class="small muted">{{ row.product.get_category_display }} · {{ row.product.code }}</div>
+              </td>
+              <td class="num">
+                {{ row.stock|litres }} л
+                {% if row.below_min %}<div class="badge badge-red small">дефицит</div>{% endif %}
+              </td>
+              <td class="num">{{ row.value|litres }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty" style="padding:34px 20px">
+          <h3>Справочник пуст</h3>
+          <p class="small">Добавьте нефтепродукты, чтобы вести учёт.</p>
+          {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:product_create' %}">Добавить продукт</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

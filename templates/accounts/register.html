@@ -1,0 +1,37 @@
+{% extends "base_auth.html" %}
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="auth-head">
+  <h1>Регистрация</h1>
+  <p>Создайте учётную запись сотрудника нефтебазы.</p>
+</div>
+
+{% if form.non_field_errors %}
+  <div class="alert alert-error" style="margin-bottom:16px">
+    {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+  </div>
+{% endif %}
+
+<form method="post" novalidate data-guard>
+  {% csrf_token %}
+  <div class="form-grid">
+    {% include "includes/field.html" with field=form.username %}
+    {% include "includes/field.html" with field=form.email %}
+    {% include "includes/field.html" with field=form.last_name %}
+    {% include "includes/field.html" with field=form.first_name %}
+    {% include "includes/field.html" with field=form.position %}
+    {% include "includes/field.html" with field=form.role %}
+    {% include "includes/field.html" with field=form.password1 wide=True %}
+    {% include "includes/field.html" with field=form.password2 wide=True %}
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit" style="margin-top:20px">
+    Создать аккаунт
+  </button>
+</form>
+
+<div class="auth-foot">
+  Уже зарегистрированы? <a href="{% url 'accounts:login' %}">Войти</a>
+</div>
+{% endblock %}

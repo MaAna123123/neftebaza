@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block section %}Справочники{% endblock %}
+{% block section_sub %}Нефтепродукты{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <div class="sub">Заполните учётные характеристики продукта</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:product_list' %}">← К списку</a>
+  </div>
+</div>
+
+<div class="card" style="max-width:820px">
+  <form method="post" novalidate data-guard>
+    {% csrf_token %}
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px">
+          {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="form-grid">
+        {% include "includes/field.html" with field=form.name %}
+        {% include "includes/field.html" with field=form.code %}
+        {% include "includes/field.html" with field=form.category %}
+        {% include "includes/field.html" with field=form.density %}
+        {% include "includes/field.html" with field=form.price %}
+        {% include "includes/field.html" with field=form.min_stock %}
+        <div class="full">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label for="{{ form.is_active.id_for_label }}">Продукт активен (доступен в операциях)</label>
+          </div>
+          {% if form.is_active.errors %}<ul class="errorlist">{% for e in form.is_active.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn btn-ghost" href="{% url 'inventory:product_list' %}">Отмена</a>
+      {% if object and can_delete %}
+        <a class="btn btn-ghost right" style="color:var(--red)" href="{% url 'inventory:product_delete' object.pk %}">Удалить</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

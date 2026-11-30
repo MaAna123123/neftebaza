@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block section %}Учёт{% endblock %}
+{% block section_sub %}Оформление движения топлива{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <div class="sub">
+      {% if object %}Документ {{ object.number }} от {{ object.operation_date|date:"d.m.Y" }}
+      {% else %}Приход увеличивает остаток, отпуск и списание — уменьшают{% endif %}
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:operation_list' %}">← К журналу</a>
+  </div>
+</div>
+
+<div class="card" style="max-width:900px">
+  <form method="post" novalidate data-guard>
+    {% csrf_token %}
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px">
+          {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        {% include "includes/field.html" with field=form.kind %}
+        {% include "includes/field.html" with field=form.operation_date %}
+
+        <div class="field full{% if form.tank.errors %} has-error{% endif %}">
+          <label for="id_tank">Резервуар<span class="req">*</span></label>
+          <select name="tank" id="id_tank" class="form-select" required>
+            <option value="">— выберите резервуар —</option>
+            {% for tank in tanks %}
+            <option value="{{ tank.pk }}"
+                    data-stock="{{ tank.current_volume|floatformat:0 }}"
+                    data-capacity="{{ tank.capacity|floatformat:0 }}"
+                    data-price="{{ tank.product.price|plain }}"
+                    data-product="{{ tank.product.name }}"
+                    {% if form.tank.value|stringformat:"s" == tank.pk|stringformat:"s" %}selected{% endif %}>
+              №{{ tank.number }}{% if tank.name %} {{ tank.name }}{% endif %} — {{ tank.product.name }} ({{ tank.current_volume|litres }} из {{ tank.capacity|litres }} л)
+            </option>
+            {% endfor %}
+          </select>
+          <div class="help" id="tank-hint"></div>
+          {% if form.tank.errors %}<ul class="errorlist">{% for e in form.tank.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        {% include "includes/field.html" with field=form.counterparty wide=True %}
+        {% include "includes/field.html" with field=form.quantity %}
+        {% include "includes/field.html" with field=form.price %}
+        {% include "includes/field.html" with field=form.comment wide=True %}
+      </div>
+
+      <div class="divider"></div>
+      <div class="kv">
+        <span class="k">Нефтепродукт определяется резервуаром</span>
+        <span class="v muted small">автоматически</span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Провести операцию</button>
+      <a class="btn btn-ghost" href="{% url 'inventory:operation_list' %}">Отмена</a>
+      {% if object and can_delete %}
+        <a class="btn btn-ghost right" style="color:var(--red)" href="{% url 'inventory:operation_delete' object.pk %}">Удалить</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if not tanks %}
+<div class="card" style="max-width:900px;margin-top:16px">
+  <div class="card-body">
+    <div class="alert alert-warning" style="margin:0">
+      Нет активных резервуаров с назначенным нефтепродуктом.
+      <a href="{% url 'inventory:tank_create' %}">Создайте резервуар</a> и укажите продукт.
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

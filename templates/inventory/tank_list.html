@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Резервуары{% endblock %}
+{% block section %}Справочники{% endblock %}
+{% block section_sub %}Резервуарный парк{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Резервуары</h1>
+    <div class="sub">Ёмкости хранения и их текущее заполнение</div>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      <a class="btn btn-primary" href="{% url 'inventory:tank_create' %}">+ Новый резервуар</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <form class="filter-bar" method="get">
+    <div class="field grow">
+      <label for="q">Поиск</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ query }}"
+             placeholder="Номер, наименование, площадка">
+    </div>
+    <div class="field">
+      <label for="status">Статус</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">Все статусы</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Найти</button>
+    {% if query or status %}
+      <a class="btn btn-ghost" href="{% url 'inventory:tank_list' %}">Сбросить</a>
+    {% endif %}
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Наименование</th>
+          <th>Нефтепродукт</th>
+          <th class="num">Объём, л</th>
+          <th style="min-width:170px">Заполнение</th>
+          <th>Расположение</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tank in page_obj %}
+        <tr>
+          <td><span class="badge badge-blue">{{ tank.number }}</span></td>
+          <td>{{ tank.name|default:"—" }}</td>
+          <td>
+            {% if tank.product %}
+              <div style="font-weight:600">{{ tank.product.name }}</div>
+              <div class="small muted">{{ tank.product.code }}</div>
+            {% else %}
+              <span class="badge badge-amber">не назначен</span>
+            {% endif %}
+          </td>
+          <td class="num">{{ tank.capacity|litres }}</td>
+          <td>
+            <div class="tank-metric" style="margin-bottom:4px">
+              <span>{{ tank.current_volume|litres }} л</span>
+              <b>{{ tank.fill_percent }}%</b>
+            </div>
+            <div class="progress {{ tank.fill_level }}"><span style="width: {{ tank.fill_percent }}%"></span></div>
+          </td>
+          <td class="muted">{{ tank.location|default:"—" }}</td>
+          <td>
+            <span class="badge {% if tank.status == 'active' %}badge-green{% elif tank.status == 'repair' %}badge-red{% else %}badge-amber{% endif %}">
+              {{ tank.get_status_display }}
+            </span>
+          </td>
+          <td class="nowrap">
+            {% if can_edit %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:tank_update' tank.pk %}">Изменить</a>
+            {% endif %}
+            {% if can_delete %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:tank_delete' tank.pk %}">Удалить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+      </div>
+      <h3>{% if query or status %}Ничего не найдено{% else %}Резервуаров нет{% endif %}</h3>
+      <p class="small">Добавьте резервуар и назначьте ему нефтепродукт.</p>
+      {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:tank_create' %}">Добавить резервуар</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

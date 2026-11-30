@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block section %}Подтверждение{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <div class="sub">Действие необратимо</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px">
+  <div class="card-body">
+    <div class="alert alert-warning">
+      Вы собираетесь удалить: <b>{{ object }}</b>
+    </div>
+    {% if warning %}<p class="small muted">{{ warning }}</p>{% endif %}
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button class="btn btn-danger" type="submit">Да, удалить</button>
+      <a class="btn btn-ghost" href="{% url cancel_url %}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

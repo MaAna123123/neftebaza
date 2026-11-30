@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Контрагенты{% endblock %}
+{% block section %}Справочники{% endblock %}
+{% block section_sub %}Поставщики и покупатели{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Контрагенты</h1>
+    <div class="sub">Организации, с которыми оформляются операции</div>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      <a class="btn btn-primary" href="{% url 'inventory:counterparty_create' %}">+ Новый контрагент</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <form class="filter-bar" method="get">
+    <div class="field grow">
+      <label for="q">Поиск</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ query }}"
+             placeholder="Название, ИНН, контактное лицо">
+    </div>
+    <div class="field">
+      <label for="kind">Тип</label>
+      <select class="form-select" id="kind" name="kind">
+        <option value="">Все типы</option>
+        {% for value, label in kinds %}
+          <option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Найти</button>
+    {% if query or kind %}
+      <a class="btn btn-ghost" href="{% url 'inventory:counterparty_list' %}">Сбросить</a>
+    {% endif %}
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Наименование</th>
+          <th>Тип</th>
+          <th>ИНН</th>
+          <th>Контактное лицо</th>
+          <th>Телефон</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in page_obj %}
+        <tr>
+          <td style="font-weight:600">{{ item.name }}</td>
+          <td>
+            <span class="badge {% if item.kind == 'supplier' %}badge-green{% elif item.kind == 'customer' %}badge-blue{% else %}badge-amber{% endif %}">
+              {{ item.get_kind_display }}
+            </span>
+          </td>
+          <td class="mono">{{ item.inn|default:"—" }}</td>
+          <td>{{ item.contact_person|default:"—" }}</td>
+          <td class="nowrap">{{ item.phone|default:"—" }}</td>
+          <td>
+            {% if item.is_active %}<span class="badge badge-green">Активен</span>
+            {% else %}<span class="badge">Неактивен</span>{% endif %}
+          </td>
+          <td class="nowrap">
+            {% if can_edit %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:counterparty_update' item.pk %}">Изменить</a>
+            {% endif %}
+            {% if can_delete %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:counterparty_delete' item.pk %}">Удалить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+      <h3>{% if query or kind %}Ничего не найдено{% else %}Контрагентов нет{% endif %}</h3>
+      <p class="small">Добавьте поставщиков и покупателей топлива.</p>
+      {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:counterparty_create' %}">Добавить контрагента</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

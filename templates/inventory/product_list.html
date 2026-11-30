@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Нефтепродукты{% endblock %}
+{% block section %}Справочники{% endblock %}
+{% block section_sub %}Номенклатура нефтепродуктов{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Нефтепродукты</h1>
+    <div class="sub">Номенклатура, учётные цены и неснижаемые запасы</div>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      <a class="btn btn-primary" href="{% url 'inventory:product_create' %}">+ Новый продукт</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <form class="filter-bar" method="get">
+    <div class="field grow">
+      <label for="q">Поиск</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ query }}"
+             placeholder="Наименование или код">
+    </div>
+    <div class="field">
+      <label for="category">Категория</label>
+      <select class="form-select" id="category" name="category">
+        <option value="">Все категории</option>
+        {% for value, label in categories %}
+          <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Найти</button>
+    {% if query or category %}
+      <a class="btn btn-ghost" href="{% url 'inventory:product_list' %}">Сбросить</a>
+    {% endif %}
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Код</th>
+          <th>Наименование</th>
+          <th>Категория</th>
+          <th class="num">Плотность, кг/м³</th>
+          <th class="num">Цена, ₽/л</th>
+          <th class="num">Мин. запас</th>
+          <th class="num">Остаток</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in page_obj %}
+        <tr>
+          <td><span class="badge {{ product.badge_class }}">{{ product.code }}</span></td>
+          <td><div style="font-weight:600">{{ product.name }}</div></td>
+          <td class="muted">{{ product.get_category_display }}</td>
+          <td class="num">{{ product.density|litres }}</td>
+          <td class="num">{{ product.price|num }}</td>
+          <td class="num">{{ product.min_stock|litres }}</td>
+          <td class="num">
+            <b>{{ product.stock|litres }} л</b>
+            {% if product.stock < product.min_stock %}
+              <span class="badge badge-red" title="Ниже неснижаемого запаса">!</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if product.is_active %}
+              <span class="badge badge-green">Активен</span>
+            {% else %}
+              <span class="badge">Архив</span>
+            {% endif %}
+          </td>
+          <td class="nowrap">
+            {% if can_edit %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:product_update' product.pk %}">Изменить</a>
+            {% endif %}
+            {% if can_delete %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:product_delete' product.pk %}">Удалить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+      </div>
+      <h3>{% if query or category %}Ничего не найдено{% else %}Справочник пуст{% endif %}</h3>
+      <p class="small">
+        {% if query or category %}Измените условия поиска.{% else %}Добавьте первый нефтепродукт.{% endif %}
+      </p>
+      {% if can_edit %}<a class="btn btn-primary" href="{% url 'inventory:product_create' %}">Добавить продукт</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

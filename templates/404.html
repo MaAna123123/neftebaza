@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block section %}Ошибка 404{% endblock %}
+{% block content %}
+<div class="card" style="max-width:620px;margin:40px auto">
+  <div class="card-body" style="text-align:center;padding:46px 26px">
+    <div class="empty-icon" style="background:#fef3c7;color:#b45309">404</div>
+    <h1 style="font-size:22px;margin-bottom:8px">Страница не найдена</h1>
+    <p class="muted">Возможно, адрес изменился или документ был удалён.</p>
+    <a class="btn btn-primary" href="{% url 'inventory:dashboard' %}">На дашборд</a>
+  </div>
+</div>
+{% endblock %}

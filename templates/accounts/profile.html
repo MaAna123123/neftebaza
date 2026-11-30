@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block section %}Профиль пользователя{% endblock %}
+{% block section_sub %}Личные данные и безопасность{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Мой профиль</h1>
+    <div class="sub">Учётная запись {{ user.username }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Личные данные</h2></div>
+    <form method="post" novalidate data-guard>
+      {% csrf_token %}
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>Логин</label>
+            <input class="form-control" value="{{ user.username }}" disabled>
+          </div>
+          <div class="field">
+            <label>Роль</label>
+            <input class="form-control" value="{{ role_display }}" disabled>
+          </div>
+          {% include "includes/field.html" with field=form.email %}
+          {% include "includes/field.html" with field=form.phone %}
+          {% include "includes/field.html" with field=form.position wide=True %}
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Сведения об учётной записи</h2></div>
+    <div class="card-body">
+      <div class="kv"><span class="k">Имя</span><span class="v">{{ user.get_full_name|default:"—" }}</span></div>
+      <div class="kv"><span class="k">Логин</span><span class="v">{{ user.username }}</span></div>
+      <div class="kv"><span class="k">E-mail</span><span class="v">{{ user.email|default:"—" }}</span></div>
+      <div class="kv"><span class="k">Роль</span><span class="v">{{ role_display }}</span></div>
+      <div class="kv"><span class="k">Должность</span><span class="v">{{ profile.position|default:"—" }}</span></div>
+      <div class="kv"><span class="k">Зарегистрирован</span><span class="v">{{ user.date_joined|date:"d.m.Y" }}</span></div>
+      <div class="kv"><span class="k">Последний вход</span><span class="v">{{ user.last_login|date:"d.m.Y H:i"|default:"—" }}</span></div>
+
+      <div class="divider"></div>
+      <p class="small muted" style="margin:0">
+        {% if can_delete %}
+          Полный доступ: справочники, операции, удаление записей.
+        {% elif can_edit %}
+          Доступ оператора: оформление прихода и отпуска, ведение справочников.
+        {% else %}
+          Режим наблюдателя: только просмотр данных и отчётов.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

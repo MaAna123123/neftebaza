@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Нефтебаза{% endblock %} · Учёт нефтепродуктов</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛢️</text></svg>">
+</head>
+<body>
+{% with u=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="sidebar">
+    <a href="{% url 'inventory:dashboard' %}" class="brand" style="text-decoration:none">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3b2400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>
+          <path d="M12 17a3 3 0 0 0 0-6"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">НЕФТЕБАЗА</span>
+        <span class="brand-sub">учёт запасов</span>
+      </span>
+    </a>
+
+    <nav>
+      <div class="nav-group">
+        <div class="nav-title">Обзор</div>
+        <a class="nav-link {% if u == 'dashboard' %}active{% endif %}" href="{% url 'inventory:dashboard' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Дашборд
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Учёт</div>
+        <a class="nav-link {% if 'operation' in u %}active{% endif %}" href="{% url 'inventory:operation_list' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"/><path d="m3 13 4 4 4-4"/><path d="M17 20V7"/><path d="m13 11 4-4 4 4"/></svg>
+          Операции
+        </a>
+        <a class="nav-link {% if u == 'report_stock' %}active{% endif %}" href="{% url 'inventory:report_stock' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          Остатки
+        </a>
+        <a class="nav-link {% if u == 'report_movement' %}active{% endif %}" href="{% url 'inventory:report_movement' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
+          Движение
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Справочники</div>
+        <a class="nav-link {% if 'product' in u %}active{% endif %}" href="{% url 'inventory:product_list' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+          Нефтепродукты
+        </a>
+        <a class="nav-link {% if 'tank' in u %}active{% endif %}" href="{% url 'inventory:tank_list' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          Резервуары
+        </a>
+        <a class="nav-link {% if 'counterparty' in u %}active{% endif %}" href="{% url 'inventory:counterparty_list' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Контрагенты
+        </a>
+      </div>
+
+      {% if user.is_staff %}
+      <div class="nav-group">
+        <div class="nav-title">Администрирование</div>
+        <a class="nav-link" href="{% url 'admin:index' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.6.68 1.03 1.3 1.03H21a2 2 0 1 1 0 4h-.09c-.62 0-1.16.43-1.3 1.03z"/></svg>
+          Django admin
+        </a>
+      </div>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>© 2026 Нефтебаза</span>
+      <span>Django · SQLite</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" data-nav-toggle aria-label="Меню">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="topbar-title">{% block section %}Управление запасами{% endblock %}</div>
+        <div class="topbar-sub">{% block section_sub %}Приход, отпуск и контроль остатков{% endblock %}</div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="badge badge-amber no-print">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          {% now "d.m.Y" %}
+        </span>
+        {% if user.is_authenticated %}
+        <a class="user-chip" href="{% url 'accounts:profile' %}" style="text-decoration:none;color:inherit">
+          <span class="avatar">{{ user.username|slice:":2"|upper }}</span>
+          <span>
+            <span class="user-name">{{ user.get_full_name|default:user.username }}</span><br>
+            <span class="user-role">{{ role_display }}</span>
+          </span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="no-print">
+          {% csrf_token %}
+          <button class="btn btn-ghost btn-sm" type="submit" title="Выйти из системы">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Выход
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="content">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

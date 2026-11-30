@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Вход{% endblock %} · Нефтебаза</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛢️</text></svg>">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-aside">
+    <a href="{% url 'accounts:login' %}" class="brand" style="text-decoration:none;padding:0">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3b2400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>
+          <path d="M12 17a3 3 0 0 0 0-6"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">НЕФТЕБАЗА</span>
+        <span class="brand-sub">учёт запасов</span>
+      </span>
+    </a>
+
+    <h2>Информационная система учёта нефтепродуктов</h2>
+    <p>
+      Контроль остатков в резервуарах, оформление прихода и отпуска топлива,
+      отчёты о движении и неснижаемых запасах — в одном рабочем месте оператора.
+    </p>
+
+    <div class="auth-features">
+      <div class="auth-feature"><span class="dot">01</span><span>Остатки по каждому резервуару и продукту в реальном времени</span></div>
+      <div class="auth-feature"><span class="dot">02</span><span>Журнал операций с автоматической нумерацией документов</span></div>
+      <div class="auth-feature"><span class="dot">03</span><span>Роли доступа: администратор, оператор, наблюдатель</span></div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      {% include "includes/messages.html" %}
+      <div class="card">
+        <div class="card-body">
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+      {% block foot %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Движение{% endblock %}
+{% block section %}Отчёты{% endblock %}
+{% block section_sub %}Движение нефтепродуктов за период{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Движение за период</h1>
+    <div class="sub">{{ date_from|date:"d.m.Y" }} — {{ date_to|date:"d.m.Y" }}</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost no-print" type="button" onclick="window.print()">Печать</button>
+    <a class="btn btn-ghost" href="{% url 'inventory:report_stock' %}">Остатки</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px">
+  <form class="filter-bar" method="get">
+    <div class="field">
+      <label for="{{ form.date_from.id_for_label }}">С даты</label>
+      {{ form.date_from }}
+    </div>
+    <div class="field">
+      <label for="{{ form.date_to.id_for_label }}">По дату</label>
+      {{ form.date_to }}
+    </div>
+    <div class="field">
+      <label for="{{ form.product.id_for_label }}">Нефтепродукт</label>
+      {{ form.product }}
+    </div>
+    <button class="btn btn-primary" type="submit">Показать</button>
+    <a class="btn btn-ghost" href="{% url 'inventory:report_movement' %}">Сбросить</a>
+  </form>
+  {% if form.errors %}
+    <div style="padding:12px 18px"><div class="alert alert-warning">{{ form.errors.as_text }}</div></div>
+  {% endif %}
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi k-green">
+    <div class="kpi-label">Приход</div>
+    <div class="kpi-value">+{{ summary.income|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Отпуск</div>
+    <div class="kpi-value">−{{ summary.outcome|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi k-red">
+    <div class="kpi-label">Списание</div>
+    <div class="kpi-value">−{{ summary.writeoff|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi k-amber">
+    <div class="kpi-label">Сальдо</div>
+    <div class="kpi-value">{% if summary.balance > 0 %}+{% endif %}{{ summary.balance|litres }}<small>л</small></div>
+  </div>
+  <div class="kpi k-green">
+    <div class="kpi-label">Сумма по документам</div>
+    <div class="kpi-value">{{ summary.amount|num }}<small>₽</small></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="card-head"><h2>Итоги по продуктам</h2></div>
+  <div class="card-body tight">
+    {% if rows %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Нефтепродукт</th>
+            <th class="num">Приход, л</th>
+            <th class="num">Отпуск, л</th>
+            <th class="num">Списание, л</th>
+            <th class="num">Сальдо, л</th>
+            <th class="num">Сумма, ₽</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td style="font-weight:600">{{ row.product__name }}</td>
+            <td class="num text-green">+{{ row.income|litres }}</td>
+            <td class="num">−{{ row.outcome|litres }}</td>
+            <td class="num text-red">−{{ row.writeoff|litres }}</td>
+            <td class="num"><b>{% if row.delta > 0 %}+{% endif %}{{ row.delta|litres }}</b></td>
+            <td class="num">{{ row.amount|num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Итого</td>
+            <td class="num">+{{ summary.income|litres }}</td>
+            <td class="num">−{{ summary.outcome|litres }}</td>
+            <td class="num">−{{ summary.writeoff|litres }}</td>
+            <td class="num">{% if summary.balance > 0 %}+{% endif %}{{ summary.balance|litres }}</td>
+            <td class="num">{{ summary.amount|num }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty"><h3>За период операций нет</h3><p class="small">Выберите другой интервал дат.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Документы периода</h2>
+    <div class="right"><span class="badge">{{ operations|length }}</span></div>
+  </div>
+  <div class="card-body tight">
+    {% if operations %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Документ</th><th>Дата</th><th>Тип</th><th>Резервуар</th><th>Продукт</th><th>Контрагент</th><th class="num">Кол-во, л</th><th class="num">Сумма, ₽</th></tr>
+        </thead>
+        <tbody>
+          {% for op in operations %}
+          <tr>
+            <td class="mono">{{ op.number }}</td>
+            <td class="nowrap">{{ op.operation_date|date:"d.m.Y" }}</td>
+            <td><span class="badge badge-{% if op.kind == 'income' %}income{% elif op.kind == 'outcome' %}outcome{% else %}writeoff{% endif %}">{{ op.get_kind_display }}</span></td>
+            <td>№{{ op.tank.number }}</td>
+            <td>{{ op.product.name }}</td>
+            <td class="muted">{{ op.counterparty.name|default:"—" }}</td>
+            <td class="num">{{ op.quantity|num }}</td>
+            <td class="num">{{ op.amount|num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty"><h3>Документов нет</h3></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
