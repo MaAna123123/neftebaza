@@ -431,6 +431,20 @@ def report_movement(request):
 
 
 # --------------------------------------------------------------------------
+# Учебное руководство
+# --------------------------------------------------------------------------
+@login_required
+def guide(request):
+    """Короткая инструкция: как дополнить базу и где появятся записи."""
+    return render(request, "inventory/guide.html", {
+        "product_count": Product.objects.count(),
+        "tank_count": Tank.objects.count(),
+        "operation_count": Operation.objects.count(),
+        "counterparty_count": Counterparty.objects.count(),
+    })
+
+
+# --------------------------------------------------------------------------
 # Страницы ошибок
 # --------------------------------------------------------------------------
 def error_403(request, exception=None):

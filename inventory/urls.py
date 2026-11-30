@@ -30,4 +30,6 @@ urlpatterns = [
     # отчёты
     path("reports/stock/", views.report_stock, name="report_stock"),
     path("reports/movement/", views.report_movement, name="report_movement"),
+    # учебное руководство
+    path("guide/", views.guide, name="guide"),
 ]

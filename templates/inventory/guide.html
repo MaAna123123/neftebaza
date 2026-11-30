@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Как заполнять базу{% endblock %}
+{% block section %}Справка{% endblock %}
+{% block section_sub %}Три способа добавить данные{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Как заполнять базу</h1>
+    <div class="sub">Короткая инструкция: что вводить, в каком порядке и где записи появятся</div>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      <a class="btn btn-primary" href="{% url 'inventory:operation_create' %}">Оформить операцию</a>
+    {% endif %}
+  </div>
+</div>
+
+<section class="guide-section">
+  <h2 class="guide-title">Цепочка данных</h2>
+  <p class="guide-lead">
+    Учёт строится сверху вниз. Сначала заводится нефтепродукт, затем резервуар,
+    в котором он хранится, и только потом операции — приход, отпуск, списание.
+    Каждая следующая запись ссылается на предыдущую.
+  </p>
+
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-index">01</div>
+      <div class="chain-name">Product</div>
+      <div class="chain-ru">Нефтепродукт</div>
+      <p>Марка, код, плотность, учётная цена и неснижаемый запас.</p>
+      <div class="chain-table">inventory_product</div>
+    </div>
+    <div class="chain-arrow" aria-hidden="true">→</div>
+    <div class="chain-step">
+      <div class="chain-index">02</div>
+      <div class="chain-name">Tank</div>
+      <div class="chain-ru">Резервуар</div>
+      <p>Ёмкость, номер, расположение и ссылка на нефтепродукт.</p>
+      <div class="chain-table">inventory_tank</div>
+    </div>
+    <div class="chain-arrow" aria-hidden="true">→</div>
+    <div class="chain-step">
+      <div class="chain-index">03</div>
+      <div class="chain-name">Operation</div>
+      <div class="chain-ru">Операция</div>
+      <p>Приход, отпуск или списание. Остаток пересчитывается сам.</p>
+      <div class="chain-table">inventory_operation</div>
+    </div>
+  </div>
+  <p class="guide-note">
+    Контрагент — отдельный справочник. Он не обязателен для операции,
+    но указывает поставщика прихода или покупателя отпуска.
+  </p>
+</section>
+
+<section class="guide-section">
+  <h2 class="guide-title">Где появятся записи</h2>
+  <div class="table-wrap">
+    <table class="data guide-map">
+      <thead>
+        <tr><th>Что добавили</th><th>Где это сразу видно</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Нефтепродукт</b></td>
+          <td>Справочник <a href="{% url 'inventory:product_list' %}">«Нефтепродукты»</a>,
+              <a href="{% url 'inventory:report_stock' %}">Отчёт по остаткам</a>,
+              блок остатков на дашборде.</td>
+        </tr>
+        <tr>
+          <td><b>Резервуар</b></td>
+          <td>Справочник <a href="{% url 'inventory:tank_list' %}">«Резервуары»</a>,
+              резервуарный парк на дашборде, отчёт по остаткам.</td>
+        </tr>
+        <tr>
+          <td><b>Операция</b></td>
+          <td><a href="{% url 'inventory:operation_list' %}">Журнал операций</a>,
+              <a href="{% url 'inventory:report_movement' %}">Отчёт о движении</a>,
+              последние операции и остаток резервуара на дашборде.</td>
+        </tr>
+        <tr>
+          <td><b>Контрагент</b></td>
+          <td>Справочник <a href="{% url 'inventory:counterparty_list' %}">«Контрагенты»</a>
+              и выпадающий список в форме операции.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="guide-section">
+  <h2 class="guide-title">Три способа заполнить базу</h2>
+
+  <div class="method">
+    <div class="method-head">
+      <span class="method-num">1</span>
+      <div>
+        <h3>Формы приложения</h3>
+        <div class="small muted">Основной способ — с проверкой данных и правами доступа</div>
+      </div>
+      <span class="method-tag">рекомендуется</span>
+    </div>
+    <div class="method-body">
+      <p>Доступно администратору и оператору. Наблюдатель видит данные, но не может их менять.</p>
+      <ol class="steps">
+        <li>
+          <a href="{% url 'inventory:product_create' %}">Добавьте нефтепродукт</a> —
+          укажите название, код, плотность, цену и неснижаемый запас.
+          <span class="step-where">Появится в «Нефтепродуктах» и отчёте по остаткам.</span>
+        </li>
+        <li>
+          <a href="{% url 'inventory:tank_create' %}">Добавьте резервуар</a> —
+          выберите продукт из списка и укажите объём.
+          <span class="step-where">Появится в «Резервуарах» и на дашборде.</span>
+        </li>
+        <li>
+          <a href="{% url 'inventory:operation_create' %}?kind=income">Оформите приход</a>
+          или отпуск — выберите резервуар, количество и цену.
+          <span class="step-where">Появится в журнале операций, остаток пересчитается.</span>
+        </li>
+      </ol>
+      <p class="small muted">
+        Сейчас в базе: {{ product_count }} продуктов, {{ tank_count }} резервуаров,
+        {{ counterparty_count }} контрагентов, {{ operation_count }} операций.
+      </p>
+    </div>
+  </div>
+
+  <div class="method">
+    <div class="method-head">
+      <span class="method-num">2</span>
+      <div>
+        <h3>Django Admin</h3>
+        <div class="small muted">Служебная панель для администратора</div>
+      </div>
+      {% if user.is_staff %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'admin:index' %}">Открыть /admin/</a>
+      {% endif %}
+    </div>
+    <div class="method-body">
+      <p>
+        Войдите под администратором и откройте
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">панель управления</a>{% else %}<code>/admin/</code>{% endif %}.
+        Разделы «Нефтепродукты», «Резервуары», «Контрагенты» и «Операции» повторяют
+        таблицы базы. Записи, созданные здесь, сразу видны на обычных страницах сайта.
+      </p>
+      <p class="guide-note">
+        Порядок тот же: продукт → резервуар → операция. Если открыть операцию
+        в админке, её номер документа и остаток резервуара пересчитаются автоматически.
+      </p>
+    </div>
+  </div>
+
+  <div class="method">
+    <div class="method-head">
+      <span class="method-num">3</span>
+      <div>
+        <h3>Команда seed_demo</h3>
+        <div class="small muted">Быстрый демонстрационный набор данных</div>
+      </div>
+    </div>
+    <div class="method-body">
+      <p>Команда создаёт пользователей, справочники и примерно 90 операций за последние месяцы:</p>
+      <pre class="code-block"><code>python manage.py seed_demo</code></pre>
+      <p class="small muted">
+        Повторный запуск не дублирует записи. Параметр <code>--reset</code> удаляет
+        демонстрационные данные и создаёт их заново — используйте только на учебной базе.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="guide-section guide-check">
+  <h2 class="guide-title">Как проверить, что всё получилось</h2>
+  <ul class="check-list">
+    <li>Новый продукт виден в списке «Нефтепродукты» и в отчёте по остаткам.</li>
+    <li>Новый резервуар появился в «Резервуарах» и в блоке резервуарного парка.</li>
+    <li>После прихода остаток резервуара вырос, после отпуска — уменьшился.</li>
+    <li>Операция попала в журнал и в отчёт о движении за выбранный период.</li>
+  </ul>
+</section>
+{% endblock %}

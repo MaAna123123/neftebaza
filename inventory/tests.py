@@ -269,3 +269,43 @@ class ViewTests(BaseSetup):
         response = self.client.post(reverse("inventory:tank_delete", args=[self.tank.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(Tank.objects.filter(pk=self.tank.pk).exists())
+
+
+class GuideViewTests(BaseSetup):
+    """Учебная страница «Как заполнять базу»."""
+
+    def test_guide_requires_login(self):
+        response = self.client.get(reverse("inventory:guide"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+    def test_guide_available_to_auditor(self):
+        self.client.force_login(self.auditor)
+        response = self.client.get(reverse("inventory:guide"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_guide_describes_three_ways_to_add_data(self):
+        self.client.force_login(self.operator)
+        response = self.client.get(reverse("inventory:guide"))
+        self.assertContains(response, "Формы приложения")
+        self.assertContains(response, "Django Admin")
+        self.assertContains(response, "seed_demo")
+
+    def test_guide_explains_entity_chain(self):
+        self.client.force_login(self.operator)
+        response = self.client.get(reverse("inventory:guide"))
+        for term in ("Product", "Tank", "Operation",
+                     "Журнал операций", "Отчёт по остаткам"):
+            self.assertContains(response, term)
+
+    def test_guide_links_to_create_forms(self):
+        self.client.force_login(self.operator)
+        response = self.client.get(reverse("inventory:guide"))
+        for url_name in ("inventory:product_create", "inventory:tank_create",
+                         "inventory:operation_create", "admin:index"):
+            self.assertContains(response, reverse(url_name))
+
+    def test_sidebar_links_to_guide(self):
+        self.client.force_login(self.operator)
+        response = self.client.get(reverse("inventory:dashboard"))
+        self.assertContains(response, reverse("inventory:guide"))
