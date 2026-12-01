@@ -1,6 +1,6 @@
 """Расчётные функции: остатки, KPI, движение за период.
 
-AI-EDIT: DeepSeek V4.1 Flash Free | 2026-12-01 | Агрегаты для отчётов и дашборда
+Менять при изменении формул дашборда и отчётов.
 """
 from datetime import timedelta
 from decimal import Decimal

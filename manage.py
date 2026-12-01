@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Django's command-line utility for administrative tasks."""
+"""Запуск команд Django: сервер, миграции, тесты, служебные команды."""
 import os
 import sys
 

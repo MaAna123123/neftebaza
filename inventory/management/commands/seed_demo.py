@@ -1,6 +1,6 @@
 """Демонстрационные данные: пользователи, номенклатура, резервуары, операции.
 
-AI-EDIT: DeepSeek V4.1 Flash Free | 2026-12-01 | Команда seed_demo
+Менять при изменении состава демонстрационного набора.
 """
 import random
 from datetime import timedelta

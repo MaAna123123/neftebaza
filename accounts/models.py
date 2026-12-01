@@ -1,6 +1,6 @@
-"""Профиль пользователя и роли доступа.
+"""Профиль пользователя: роль, должность, телефон и права из роли.
 
-AI-EDIT: DeepSeek V4.1 Flash Free | 2026-12-01 | Модель профиля с ролями
+Менять при изменении набора ролей или правил доступа.
 """
 from django.conf import settings
 from django.db import models
@@ -16,6 +16,8 @@ class Profile(models.Model):
         OPERATOR = "operator", "Оператор"
         AUDITOR = "auditor", "Наблюдатель"
 
+    # У одного пользователя один профиль. CASCADE удаляет профиль вместе с
+    # учётной записью: без пользователя роль не имеет смысла.
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

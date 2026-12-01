@@ -1,3 +1,7 @@
+"""Регистрация моделей в Django Admin: списки, фильтры, поиск.
+
+Менять при добавлении модели в админку или колонок в списках.
+"""
 from django.contrib import admin
 
 from .models import Counterparty, Operation, Product, Tank

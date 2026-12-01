@@ -1,4 +1,4 @@
-"""Корневая маршрутизация проекта."""
+"""Корневые адреса проекта: админка, аккаунты, разделы нефтебазы."""
 from django.contrib import admin
 from django.urls import include, path
 

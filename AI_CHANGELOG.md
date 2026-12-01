@@ -103,3 +103,41 @@
 
 Инициализирован репозиторий: `baseline` (исходное состояние) → `guide`
 (страница + тесты) → `redesign` (тема и шаблоны) → `docs`.
+
+## 2026-12-01 — DeepSeek V4.1 Flash Free (провайдер: opencode)
+
+**Задача:** ТЗ `docs/PROJECT_CLARITY_TZ.md` — сделать устройство проекта
+понятным: карта проекта, единые заголовки Python-файлов, пояснения связей
+моделей и правил остатков.
+
+### Изменённые файлы
+
+| Файл | Что сделано |
+|---|---|
+| `docs/PROJECT_MAP.md` | новый файл: дерево репозитория, путь к SQLite и блок `DATABASES`, таблицы, схема связей, маршрут данных, инструкции по добавлению записи, поля и модели, команды проверки |
+| `docs/PROJECT_CLARITY_TZ.md` | ТЗ добавлено в репозиторий (раньше лежало вне Git) |
+| `manage.py`, `config/settings.py`, `config/urls.py`, `inventory/models.py`, `inventory/forms.py`, `inventory/views.py`, `inventory/services.py`, `inventory/admin.py`, `inventory/management/commands/seed_demo.py`, `accounts/models.py`, `accounts/forms.py`, `accounts/views.py`, `accounts/permissions.py` | заголовки приведены к виду «что в файле и когда менять»; строки `AI-EDIT` из заголовков удалены по прямому требованию ТЗ (п. 2), авторство сохранено в этом файле |
+| `inventory/models.py` | комментарии у связей `Tank.product`, `Operation.tank`, `Operation.product`, `Operation.counterparty`, `Operation.created_by`: кардинальность и смысл `on_delete`; пояснения к формуле остатка, `current_volume`, проверкам объёма, автонумерации и пересчёту резервуара |
+| `accounts/models.py` | комментарий у `Profile.user` (один к одному, `CASCADE`) |
+| `README.md` | раздел «Устройство проекта» со ссылкой на `docs/PROJECT_MAP.md`, строка карты в дереве проекта |
+| `templates/inventory/guide.html` | текстовая ссылка на `docs/PROJECT_MAP.md` без абсолютного пути |
+
+### Ключевые решения
+
+* стандартные имена Django-файлов не менялись;
+* схема БД, миграции, бизнес-логика, CSS и поведение сайта не изменены;
+* карта исправлена по факту кода: в `DATABASES` добавлен `OPTIONS.timeout`, в дерево — `accounts/context_processors.py`;
+* комментарии объясняют причину и ограничение, а не пересказывают синтаксис.
+
+### Тесты и проверка
+
+* `manage.py check` — ошибок нет;
+* `manage.py makemigrations --check --dry-run` — `No changes detected`;
+* `manage.py test` — **42 теста, все пройдены**;
+* `git diff --check` — замечаний нет;
+* `/guide/` под `operator` — ответ 200, ссылка на карту отображается.
+
+### Git
+
+Коммиты: `docs: add project map and database guide` →
+`docs: clarify model relations and data flow`.

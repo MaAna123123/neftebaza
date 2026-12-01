@@ -1,6 +1,6 @@
-"""Модели учёта нефтепродуктов: товар, резервуар, контрагент, операция.
+"""Модели складского учёта и правила пересчёта остатков.
 
-AI-EDIT: DeepSeek V4.1 Flash Free | 2026-12-01 | Схема БД: 4 основные таблицы
+Менять при изменении набора таблиц, полей или проверок объёма.
 """
 from decimal import Decimal
 
@@ -99,6 +99,8 @@ class Tank(models.Model):
 
     number = models.CharField("Номер резервуара", max_length=20, unique=True)
     name = models.CharField("Наименование", max_length=120, blank=True)
+    # Один продукт может храниться в нескольких резервуарах. PROTECT не даёт
+    # удалить продукт, пока к нему привязан хотя бы один резервуар.
     product = models.ForeignKey(
         Product,
         verbose_name="Нефтепродукт",
@@ -113,6 +115,8 @@ class Tank(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("1"))],
     )
+    # Производное значение: пересчитывается по операциям в recalculate(),
+    # поэтому ручная правка будет перезаписана при следующей операции.
     current_volume = models.DecimalField(
         "Текущий объём, л", max_digits=12, decimal_places=2, default=Decimal("0.00")
     )
@@ -134,7 +138,11 @@ class Tank(models.Model):
         return reverse("inventory:tank_list")
 
     def recalculate(self, save=True) -> Decimal:
-        """Пересчитывает текущий объём по всем операциям."""
+        """Считает остаток по журналу: приход − отпуск − списание.
+
+        Вызывается после сохранения и удаления операции, чтобы current_volume
+        совпадал с суммой операций.
+        """
         agg = self.operations.aggregate(
             income=Sum("quantity", filter=Q(kind=Operation.Kind.INCOME)),
             outcome=Sum("quantity", filter=Q(kind=Operation.Kind.OUTCOME)),
@@ -225,15 +233,21 @@ class Operation(models.Model):
     kind = models.CharField(
         "Тип операции", max_length=20, choices=Kind.choices, default=Kind.INCOME
     )
+    # Операция относится к одному резервуару. PROTECT сохраняет журнал:
+    # резервуар с операциями удалить нельзя, пока операции не удалены.
     tank = models.ForeignKey(
         Tank, verbose_name="Резервуар", on_delete=models.PROTECT, related_name="operations"
     )
+    # Продукт хранится в операции для отчётов и должен совпадать с продуктом
+    # резервуара. PROTECT защищает историю от удаления продукта.
     product = models.ForeignKey(
         Product,
         verbose_name="Нефтепродукт",
         on_delete=models.PROTECT,
         related_name="operations",
     )
+    # Контрагент необязателен. SET_NULL сохраняет операцию, если контрагента
+    # удалили из справочника.
     counterparty = models.ForeignKey(
         Counterparty,
         verbose_name="Контрагент",
@@ -257,6 +271,8 @@ class Operation(models.Model):
     )
     operation_date = models.DateField("Дата операции", default=timezone.localdate)
     comment = models.TextField("Примечание", blank=True)
+    # Пользователь может быть удалён без потери операций: SET_NULL оставляет
+    # запись в журнале с пустым автором.
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="Создал",
@@ -302,7 +318,10 @@ class Operation(models.Model):
         )
 
     def clean(self):
+        """Проверки объёма: приход — по свободному месту, расход — по остатку."""
         super().clean()
+        # Продукт операции берётся из резервуара, иначе отчёты разойдутся с
+        # фактическим содержимым резервуара.
         if self.tank_id and not self.product_id:
             self.product = self.tank.product
         if not self.product_id:
@@ -313,6 +332,7 @@ class Operation(models.Model):
             raise ValidationError({"tank": "В резервуаре хранится другой нефтепродукт."})
         if not self.quantity:
             return
+        # Приход ограничен свободной ёмкостью, отпуск и списание — остатком.
         if self.kind == self.Kind.INCOME:
             free = self.tank.capacity - self._stock_excluding_self()
             if self.quantity > free:
@@ -328,6 +348,7 @@ class Operation(models.Model):
                 )
 
     def _generate_number(self) -> str:
+        """Номер документа: префикс типа, дата и сквозной номер за день."""
         prefix = self.PREFIXES.get(self.kind, "ОПР")
         date = self.operation_date or timezone.localdate()
         pattern = f"{prefix}-{date:%Y%m%d}-"
@@ -346,15 +367,19 @@ class Operation(models.Model):
         return f"{pattern}{seq:04d}"
 
     def save(self, *args, **kwargs):
+        # Продукт и номер не вводятся вручную: первый берётся из резервуара,
+        # второй формируется по типу и дате операции.
         if self.tank_id:
             self.product = self.tank.product
         if not self.number:
             self.number = self._generate_number()
         super().save(*args, **kwargs)
+        # Остаток резервуара зависит от журнала, поэтому пересчитывается сразу.
         self.tank.recalculate()
 
     def delete(self, *args, **kwargs):
         tank = self.tank
         result = super().delete(*args, **kwargs)
+        # Удаление операции тоже меняет остаток резервуара.
         tank.recalculate()
         return result
