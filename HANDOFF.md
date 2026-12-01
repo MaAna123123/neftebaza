@@ -1,4 +1,4 @@
-# AI_HANDOFF
+# HANDOFF
 
 Актуально на 2026-12-01. Автор последних изменений: **DeepSeek V4.1 Flash Free**
 (провайдер opencode).
@@ -73,7 +73,7 @@ cd E:\WEB
   (в `app.js` синхронизируется `aria-expanded`, закрытие по Esc).
 * Заголовки Python-файлов содержат только назначение файла и когда его менять.
   Строки `AI-EDIT` в заголовки не добавлять: этого требует
-  `docs/PROJECT_CLARITY_TZ.md`, авторство ведётся в `AI_CHANGELOG.md`.
+  `docs/PROJECT_CLARITY_TZ.md`, авторство ведётся в `CHANGELOG.md`.
 
 ## Известные ограничения
 

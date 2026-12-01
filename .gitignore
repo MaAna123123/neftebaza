@@ -13,6 +13,7 @@ media/
 # IDE / OS
 .idea/
 .vscode/
+.Rhistory
 Thumbs.db
 desktop.ini
 

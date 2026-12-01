@@ -1,4 +1,4 @@
-# AI_CHANGELOG
+# CHANGELOG
 
 ## 2026-12-01 — DeepSeek V4.1 Flash Free (провайдер: opencode)
 
@@ -141,3 +141,18 @@
 
 Коммиты: `docs: add project map and database guide` →
 `docs: clarify model relations and data flow`.
+
+## 2026-12-01 — DeepSeek V4.1 Flash Free (провайдер: opencode)
+
+**Задача:** переименовать файлы истории по решению владельца проекта.
+
+| Было | Стало |
+|---|---|
+| `AI_CHANGELOG.md` | `CHANGELOG.md` |
+| `AI_HANDOFF.md` | `HANDOFF.md` |
+
+Содержимое записей не менялось, обновлены заголовки и внутренняя ссылка в
+`HANDOFF.md`. `.Rhistory` (артефакт R IDE) добавлен в `.gitignore`.
+
+Проверка: `manage.py check` и `manage.py test` не требовались — изменены только
+Markdown-файлы; `git diff --check` замечаний не дал.
