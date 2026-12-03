@@ -12,7 +12,7 @@ from django.db.models import Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
-
+# Модель описывает таблицу inventory_product в базе данных.
 class Product(models.Model):
     """Нефтепродукт: бензин, дизтопливо, масло и т.п."""
 
