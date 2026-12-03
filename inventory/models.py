@@ -155,8 +155,8 @@ class Tank(models.Model):
     #
     # В таблице inventory_tank создаётся столбец product_id.
     # В нём хранится ID продукта из таблицы inventory_product.
-    #
-    # PROTECT запрещает удалить продукт, пока он назначен резервуару.
+    # Один нефтепродукт может храниться в нескольких резервуарах, но каждый резервуар связан только с одним нефтепродуктом.
+
     product = models.ForeignKey(
         Product,
         verbose_name="Нефтепродукт",
@@ -384,7 +384,7 @@ class Operation(models.Model):
     # Tank 1 ─────── * Operation
     #
     # В inventory_operation создаётся столбец tank_id.
-    # PROTECT не позволяет удалить резервуар, пока у него есть операции.
+    # Один резервуар может иметь много операций, но каждая операция относится только к одному резервуару
     tank = models.ForeignKey(
         Tank,
         verbose_name="Резервуар",
@@ -395,8 +395,8 @@ class Operation(models.Model):
     # Связь таблиц:
     # Product 1 ─────── * Operation
     #
-    # В inventory_operation создаётся столбец product_id.
-    # Продукт операции должен совпадать с продуктом резервуара.
+    # Один нефтепродукт может участвовать во многих операциях
+    # Каждая операция относится только к одному нефтепродукту
     product = models.ForeignKey(
         Product,
         verbose_name="Нефтепродукт",
@@ -408,8 +408,8 @@ class Operation(models.Model):
     # Counterparty 1 ─────── * Operation
     #
     # В inventory_operation создаётся столбец counterparty_id.
-    # SET_NULL сохраняет операцию после удаления контрагента,
-    # но значение counterparty_id становится NULL.
+    # Один контрагент может участвовать во многих операциях
+    # Каждая операция связана максимум с одним контрагентом
     counterparty = models.ForeignKey(
         Counterparty,
         verbose_name="Контрагент",
