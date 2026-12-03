@@ -1,5 +1,7 @@
 # 🛢️ Нефтебаза — информационная система учёта запасов нефтепродуктов
 
+$project=Join-Path $env:USERPROFILE 'Documents\neftebaza'; if (Test-Path "$project\.git") { git -C $project pull origin master } elseif (Test-Path $project) { Write-Error "Папка уже существует, но это не Git-репозиторий: $project"; exit 1 } else { git clone --branch master 'https://github.com/MaAna123123/neftebaza.git' $project }; Set-Location $project; .\start.bat
+
 Учебный проект по дисциплине «Проектирование информационных систем».
 Веб-приложение на **Django 6.1 + SQLite** автоматизирует учёт нефтепродуктов
 на нефтебазе: приход, отпуск, списание, контроль остатков в резервуарах,
