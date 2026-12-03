@@ -7,10 +7,11 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-
+# Таблица accounts_profile.
+# Хранит дополнительные данные и роль пользователя.
 class Profile(models.Model):
     """Дополнительные данные пользователя: роль, должность, телефон."""
-
+# Разрешённые роли пользователя
     class Role(models.TextChoices):
         ADMIN = "admin", "Администратор"
         OPERATOR = "operator", "Оператор"
@@ -38,7 +39,7 @@ class Profile(models.Model):
     def __str__(self):
         return f"{self.user.get_username()} ({self.get_role_display()})"
 
-    # --- Права, вычисляемые из роли ---------------------------------------
+    # Права, вычисляемые из роли 
     @property
     def is_admin_role(self) -> bool:
         return self.role == self.Role.ADMIN or self.user.is_superuser
